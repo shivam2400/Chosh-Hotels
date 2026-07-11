@@ -1,0 +1,149 @@
+{% extends 'hotel/base.html' %}
+{% block content %}
+<div class="container py-3">
+  <div class="d-flex align-items-center mb-3">
+    <span class="fs-4 me-2">🍪 Cookies Information</span>
+  </div>
+
+  <ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+      <a class="nav-link active" aria-current="page" href="#home" data-bs-toggle="tab">Home</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" href="{% url 'session_page' %}">View Session</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" href="#set-cookie" data-bs-toggle="tab">Set Cookie</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" href="#get-cookie" data-bs-toggle="tab">Get Cookie</a>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    <div class="tab-pane fade show active" id="home">
+      <div class="card mb-3">
+        <div class="card-header">Cookie Summary</div>
+        <div class="card-body">
+          <div class="mb-2">Total Cookies
+            <span class="badge bg-primary ms-2">{{ cookies|length }}</span>
+          </div>
+          <div class="mb-2">Session Cookie (sessionid)
+            {% if cookies.sessionid %}
+            <span class="badge bg-success ms-2">Set</span>
+            <code class="d-block mt-1 small text-break">{{ cookies.sessionid }}</code>
+            {% else %}
+            <span class="badge bg-secondary ms-2">Not set</span>
+            {% endif %}
+          </div>
+          <div class="mb-2">CSRF Cookie (csrftoken)
+            {% if cookies.csrftoken %}
+            <span class="badge bg-success ms-2">Set</span>
+            <code class="d-block mt-1 small text-break">{{ cookies.csrftoken }}</code>
+            {% else %}
+            <span class="badge bg-secondary ms-2">Not set</span>
+            {% endif %}
+          </div>
+          <div class="mb-2">User Authenticated
+            {% if request.user.is_authenticated %}
+            <span class="badge bg-success ms-2">Yes</span>
+            {% else %}
+            <span class="badge bg-danger ms-2">No</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">All Cookies</div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-striped table-sm mb-0">
+              <thead>
+                <tr>
+                  <th style="width: 35%;">Cookie Name</th>
+                  <th>Value</th>
+                </tr>
+              </thead>
+              <tbody>
+              {% for key, value in cookies.items %}
+                <tr>
+                  <td class="fw-semibold">{{ key }}</td>
+                  <td><code class="small text-break">{{ value }}</code></td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="2" class="text-muted">No cookies set.</td></tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="set-cookie">
+      {% if message %}
+      <div class="alert alert-info mt-3">{{ message }}</div>
+      {% endif %}
+      <form method="post" class="mt-3">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">Name</label>
+            <input class="form-control" type="text" name="name" required>
+          </div>
+          <div class="col-md-5">
+            <label class="form-label">Value</label>
+            <input class="form-control" type="text" name="value" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Max Age (seconds)</label>
+            <input class="form-control" type="number" name="max_age" min="1" placeholder="86400">
+          </div>
+          <div class="col-12">
+            <button class="btn btn-primary" type="submit">Set Cookie</button>
+            <a class="btn btn-outline-secondary" href="{% url 'set_demo_cookie' %}">Quick: Set demo_cookie</a>
+            <a class="btn btn-outline-danger" href="{% url 'delete_demo_cookie' %}">Quick: Delete demo_cookie</a>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="tab-pane fade" id="get-cookie">
+      <div class="mt-3">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-6">
+            <label class="form-label">Cookie name</label>
+            <input id="getCookieName" class="form-control" type="text" placeholder="e.g. csrftoken">
+          </div>
+          <div class="col-md-3">
+            <button class="btn btn-secondary w-100" type="button" onclick="readCookie()">Get Cookie</button>
+          </div>
+        </div>
+        <div class="mt-3">
+          <div class="small text-muted">Value</div>
+          <code id="cookieValue" class="d-block text-break"></code>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-3">
+    <a class="btn btn-link" href="{% url 'home' %}">Back home</a>
+  </div>
+</div>
+
+<script>
+function readCookie() {
+  const name = document.getElementById('getCookieName').value.trim();
+  const output = document.getElementById('cookieValue');
+  if (!name) { output.textContent = ''; return; }
+  const value = document.cookie
+    .split(';')
+    .map(s => s.trim())
+    .find(s => s.startsWith(name + '='));
+  output.textContent = value ? decodeURIComponent(value.split('=')[1]) : 'Not found';
+}
+</script>
+{% endblock %}
+

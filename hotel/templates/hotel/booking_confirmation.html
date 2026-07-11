@@ -1,0 +1,152 @@
+{% extends 'hotel/base.html' %}
+{% block content %}
+<div class="card">
+    <div class="card-body text-center">
+        <div class="mb-4">
+            <i class="fas fa-check-circle fa-5x text-success mb-3"></i>
+            <h2 class="text-success">Booking Confirmed!</h2>
+            <p class="lead">Your booking has been successfully confirmed.</p>
+        </div>
+        
+        <div class="row justify-content-center mb-4">
+            <div class="col-md-8">
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <h4 class="mb-4">Booking Details</h4>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6 text-start">
+                                <p><strong>Booking ID:</strong></p>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <p>#{{ booking.id }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6 text-start">
+                                <p><strong>Hotel:</strong></p>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <p>{{ booking.room.hotel.name }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6 text-start">
+                                <p><strong>Location:</strong></p>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <p>{{ booking.room.hotel.get_city_display }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6 text-start">
+                                <p><strong>Room Number:</strong></p>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <p>{{ booking.room.room_number }} ({{ booking.room.get_room_type_display }})</p>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6 text-start">
+                                <p><strong>Check-in Date:</strong></p>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <p>{{ booking.check_in_date|date:"F d, Y" }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6 text-start">
+                                <p><strong>Check-out Date:</strong></p>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <p>{{ booking.check_out_date|date:"F d, Y" }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6 text-start">
+                                <p><strong>Number of Guests:</strong></p>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <p>{{ booking.guests }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6 text-start">
+                                <p><strong>Number of Nights:</strong></p>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <p>{{ nights }} night(s)</p>
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        <h5 class="mb-3">Pricing Breakdown</h5>
+                        
+                        <div class="row mb-2">
+                            <div class="col-md-6 text-start">
+                                <p><strong>Price per Night:</strong></p>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <p>₹{{ price_per_night|floatformat:2 }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-2">
+                            <div class="col-md-6 text-start">
+                                <p><strong>Total Stay ({{ nights }} night(s) × ₹{{ price_per_night|floatformat:2 }}):</strong></p>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <p>₹{{ base_amount|floatformat:2 }}</p>
+                            </div>
+                        </div>
+                        
+                        {% if extra_guests > 0 %}
+                        <div class="row mb-2">
+                            <div class="col-md-6 text-start">
+                                <p><strong>Extra Guests Charge ({{ extra_guests }} guest(s) × ₹500 × {{ nights }} day{{ nights|pluralize }}):</strong></p>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <p>₹{{ extra_charge|floatformat:2 }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <hr>
+                        <div class="row">
+                            <div class="col-md-6 text-start">
+                                <h5><strong>Total Amount:</strong></h5>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <h5 class="text-primary"><strong>₹{{ booking.total_amount|floatformat:2 }}</strong></h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <p class="text-muted mb-3">A confirmation email has been sent to your registered email address.</p>
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a href="{% url 'home' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-home"></i> Go Back to Main Menu
+                </a>
+                <a href="{% url 'my_bookings' %}" class="btn btn-outline-primary btn-lg">
+                    <i class="fas fa-list"></i> View My Bookings
+                </a>
+                <a href="{% url 'hotel_detail' booking.room.hotel.id %}" class="btn btn-outline-secondary btn-lg">
+                    <i class="fas fa-arrow-left"></i> Back to Hotel
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

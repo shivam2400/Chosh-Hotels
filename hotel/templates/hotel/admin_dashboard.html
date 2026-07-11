@@ -1,0 +1,444 @@
+{% extends 'hotel/base.html' %}
+{% load static %}
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h1>
+        <span class="badge bg-success">Welcome, {{ user.username }}</span>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5><i class="fas fa-users"></i> Total Users</h5>
+                    <h2>{{ total_users }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5><i class="fas fa-hotel"></i> Total Hotels</h5>
+                    <h2>{{ total_hotels }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5><i class="fas fa-bed"></i> Total Rooms</h5>
+                    <h2>{{ total_rooms }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h5><i class="fas fa-calendar-check"></i> Total Bookings</h5>
+                    <h2>{{ total_bookings }}</h2>
+                    <small>Active: {{ active_bookings }}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <ul class="nav nav-tabs mb-4" id="dashboardTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="users-tab" data-bs-toggle="tab" data-bs-target="#users" type="button">
+                <i class="fas fa-users"></i> Users
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="bookings-tab" data-bs-toggle="tab" data-bs-target="#bookings" type="button">
+                <i class="fas fa-calendar-check"></i> Bookings
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="hotels-tab" data-bs-toggle="tab" data-bs-target="#hotels" type="button">
+                <i class="fas fa-hotel"></i> Hotels
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="cookies-tab" data-bs-toggle="tab" data-bs-target="#cookies" type="button">
+                <i class="fas fa-cookie"></i> Cookie Management
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="sessions-tab" data-bs-toggle="tab" data-bs-target="#sessions" type="button">
+                <i class="fas fa-server"></i> Session Management
+            </button>
+        </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content" id="dashboardTabsContent">
+        <!-- Users Tab -->
+        <div class="tab-pane fade show active" id="users" role="tabpanel">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-users"></i> All Users ({{ all_users.count }})</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>First Name</th>
+                                    <th>Last Name</th>
+                                    <th>Date Joined</th>
+                                    <th>Last Login</th>
+                                    <th>Is Staff</th>
+                                    <th>Is Active</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user_obj in all_users %}
+                                <tr>
+                                    <td>{{ user_obj.id }}</td>
+                                    <td><strong>{{ user_obj.username }}</strong></td>
+                                    <td>{{ user_obj.email|default:"N/A" }}</td>
+                                    <td>{{ user_obj.first_name|default:"-" }}</td>
+                                    <td>{{ user_obj.last_name|default:"-" }}</td>
+                                    <td>{{ user_obj.date_joined|date:"M d, Y H:i" }}</td>
+                                    <td>{{ user_obj.last_login|date:"M d, Y H:i"|default:"Never" }}</td>
+                                    <td>
+                                        {% if user_obj.is_staff %}
+                                            <span class="badge bg-success">Yes</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">No</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if user_obj.is_active %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="9" class="text-center">No users found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bookings Tab -->
+        <div class="tab-pane fade" id="bookings" role="tabpanel">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-calendar-check"></i> All Bookings ({{ all_bookings.count }})</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Booking ID</th>
+                                    <th>User</th>
+                                    <th>Hotel</th>
+                                    <th>Room</th>
+                                    <th>Check-in</th>
+                                    <th>Check-out</th>
+                                    <th>Guests</th>
+                                    <th>Total Amount</th>
+                                    <th>Booking Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in all_bookings %}
+                                <tr>
+                                    <td><strong>#{{ booking.id }}</strong></td>
+                                    <td>{{ booking.user.username }}</td>
+                                    <td>{{ booking.room.hotel.name }}<br><small>{{ booking.room.hotel.get_city_display }}</small></td>
+                                    <td>{{ booking.room.room_number }}<br><small>{{ booking.room.get_room_type_display }}</small></td>
+                                    <td>{{ booking.check_in_date|date:"M d, Y" }}</td>
+                                    <td>{{ booking.check_out_date|date:"M d, Y" }}</td>
+                                    <td>{{ booking.guests }}</td>
+                                    <td><strong>₹{{ booking.total_amount|floatformat:2 }}</strong></td>
+                                    <td>{{ booking.booking_date|date:"M d, Y H:i" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="9" class="text-center">No bookings found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hotels Tab -->
+        <div class="tab-pane fade" id="hotels" role="tabpanel">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-hotel"></i> All Hotels ({{ hotels_data|length }})</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Hotel Name</th>
+                                    <th>City</th>
+                                    <th>Address</th>
+                                    <th>Contact</th>
+                                    <th>Rooms</th>
+                                    <th>Amenities</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in hotels_data %}
+                                {% with hotel=item.hotel %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ hotel.name }}</strong>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ hotel.get_city_display }}</span>
+                                    </td>
+                                    <td>
+                                        <small>{{ hotel.address|truncatewords:10 }}</small>
+                                    </td>
+                                    <td>
+                                        <div><i class="fas fa-phone"></i> {{ hotel.phone }}</div>
+                                        <div><i class="fas fa-envelope"></i> {{ hotel.email }}</div>
+                                    </td>
+                                    <td>
+                                        <div><strong>Total:</strong> {{ hotel.total_rooms }}</div>
+                                        <div><strong>Available:</strong> <span class="badge bg-success">{{ item.available_rooms }}</span></div>
+                                    </td>
+                                    <td>
+                                        <small>{{ hotel.amenities|truncatewords:8 }}</small>
+                                    </td>
+                                </tr>
+                                {% endwith %}
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center">No hotels found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cookie Management Tab -->
+        <div class="tab-pane fade" id="cookies" role="tabpanel">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-cookie"></i> Set Cookie</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="set_cookie">
+                                <div class="mb-3">
+                                    <label class="form-label">Cookie Name</label>
+                                    <input type="text" name="cookie_name" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Cookie Value</label>
+                                    <input type="text" name="cookie_value" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Max Age (seconds)</label>
+                                    <input type="number" name="cookie_max_age" class="form-control" value="86400" min="1">
+                                </div>
+                                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Set Cookie</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-list"></i> Current Cookies ({{ cookie_count }})</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Value</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for name, value in cookies.items %}
+                                        <tr>
+                                            <td><code>{{ name }}</code></td>
+                                            <td><small>{{ value|truncatewords:5 }}</small></td>
+                                            <td>
+                                                {% if name not in 'csrftoken,sessionid' %}
+                                                <form method="post" style="display:inline;">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="action" value="delete_cookie">
+                                                    <input type="hidden" name="cookie_name" value="{{ name }}">
+                                                    <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                                </form>
+                                                {% else %}
+                                                <span class="badge bg-secondary">Protected</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="3" class="text-center">No cookies found.</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <form method="post" class="mt-3">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="clear_all_cookies">
+                                <button type="submit" class="btn btn-warning"><i class="fas fa-broom"></i> Clear All Non-Essential Cookies</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Session Management Tab -->
+        <div class="tab-pane fade" id="sessions" role="tabpanel">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-server"></i> Set Session</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="set_session">
+                                <div class="mb-3">
+                                    <label class="form-label">Session Key</label>
+                                    <input type="text" name="session_key" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Session Value</label>
+                                    <input type="text" name="session_value" class="form-control" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Set Session</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-list"></i> Current Session Data</h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Session Key:</strong> <code>{{ session_key }}</code></p>
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Key</th>
+                                            <th>Value</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for key, value in session_data.items %}
+                                        <tr>
+                                            <td><code>{{ key }}</code></td>
+                                            <td><small>{{ value|truncatewords:5 }}</small></td>
+                                            <td>
+                                                <form method="post" style="display:inline;">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="action" value="delete_session_key">
+                                                    <input type="hidden" name="session_key" value="{{ key }}">
+                                                    <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="3" class="text-center">No session data found.</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <form method="post" class="mt-3">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="clear_all_sessions">
+                                <button type="submit" class="btn btn-warning"><i class="fas fa-broom"></i> Clear All Session Data</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-users"></i> Active Sessions ({{ active_sessions|length }})</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Session Key</th>
+                                            <th>User</th>
+                                            <th>Expire Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for session in active_sessions %}
+                                        <tr>
+                                            <td><code>{{ session.session_key|truncatechars:20 }}</code></td>
+                                            <td>{{ session.user.username }}</td>
+                                            <td>{{ session.expire_date|date:"M d, Y H:i" }}</td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="3" class="text-center">No active sessions found.</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+{% endblock %}
+

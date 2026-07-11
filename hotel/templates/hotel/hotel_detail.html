@@ -1,0 +1,79 @@
+{% extends 'hotel/base.html' %}
+{% load static %}
+{% block content %}
+<div class="card mb-4">
+    {% if hotel.image %}
+    <img src="{{ hotel.image.url }}" class="card-img-top" alt="{{ hotel.name }} main photo">
+    {% elif hotel.city == 'ahmedabad' %}
+    <img src="{% static 'images/ahmedabad-main.webp' %}" class="card-img-top" alt="{{ hotel.name }} main photo">
+    {% elif hotel.city == 'delhi' %}
+    <img src="{% static 'images/delhi-main.jpg' %}" class="card-img-top" alt="{{ hotel.name }} main photo">
+    {% elif hotel.city == 'bangalore' %}
+    <img src="{% static 'images/bangalore-main.jpg' %}" class="card-img-top" alt="{{ hotel.name }} main photo">
+    {% elif hotel.city == 'chennai' %}
+    <img src="{% static 'images/chennai-main.jpg' %}" class="card-img-top" alt="{{ hotel.name }} main photo">
+    {% elif hotel.city == 'kolkata' %}
+    <img src="{% static 'images/kolkata-main.jpg' %}" class="card-img-top" alt="{{ hotel.name }} main photo">
+    {% elif hotel.city == 'mumbai' %}
+    <img src="{% static 'images/mumbai-main.jpg' %}" class="card-img-top" alt="{{ hotel.name }} main photo">
+    {% else %}
+    <img src="https://images.unsplash.com/photo-1542318428-29f26af1ff86?auto=format&fit=crop&w=1200&q=80" class="card-img-top" alt="{{ hotel.name }} main photo">
+    {% endif %}
+    <div class="card-body">
+        <h1>{{ hotel.name }}</h1>
+        <h4 class="text-muted">{{ hotel.get_city_display }}</h4>
+        <p class="lead">{{ hotel.description }}</p>
+        <p><strong>Address:</strong> {{ hotel.address }}</p>
+        <p><strong>Phone:</strong> {{ hotel.phone }}</p>
+        <p><strong>Email:</strong> {{ hotel.email }}</p>
+        <p><strong>Amenities:</strong> {{ hotel.amenities }}</p>
+    </div>
+</div>
+
+<h3>Available Rooms</h3>
+<div class="mb-4">
+    <form method="GET" class="row">
+        <div class="col-md-4">
+            <label for="room_type" class="form-label">Filter by Room Type:</label>
+            <select name="room_type" id="room_type" class="form-select" onchange="this.form.submit()">
+                <option value="">All Room Types</option>
+                {% for room_type_code, room_type_name in room_types %}
+                    <option value="{{ room_type_code }}" {% if selected_room_type == room_type_code %}selected{% endif %}>
+                        {{ room_type_name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+    </form>
+</div>
+{% if rooms %}
+<div class="row">
+    {% for room in rooms %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card">
+                {% if room.image %}
+                <img src="{{ room.image.url }}" class="card-img-top" alt="Room {{ room.room_number }} photo">
+                {% else %}
+                <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80" class="card-img-top" alt="Room {{ room.room_number }} photo">
+                {% endif %}
+                <div class="card-body">
+                    <h5>Room {{ room.room_number }}</h5>
+                    <p><strong>Type:</strong> {{ room.get_room_type_display }}</p>
+                    <p><strong>Price:</strong> ₹{{ room.price_per_night }} per night</p>
+                    <p><strong>Capacity:</strong> {{ room.capacity }} guests</p>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'book_room' room.id %}" class="btn btn-primary">Book Now</a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-outline-primary">Login to Book</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+    <p>No rooms available{% if selected_room_type %} for the selected room type{% endif %}.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'hotel/base.html' %}
+{% block content %}
+<div class="hero mb-5" font="timesnewroman">
+    <h1 class="display-4 mb-4">Welcome to Chosh Hotel</h1>
+    <p class="lead mb-4">Experience luxury across India's beautiful cities</p>
+    <a href="{% url 'hotel_list' %}" class="btn btn-primary btn-lg">Explore Hotels</a>
+</div>
+
+<h2 class="text-center mb-4">Our Locations</h2>
+<div class="row">
+    {% for city_code, city_name in cities %}
+        <div class="col-md-6 col-lg-2 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-city fa-3x text-primary mb-3"></i>
+                    <h5>{{ city_name }}</h5>
+                    <a href="{% url 'hotel_list' %}?city={{ city_code }}" class="btn btn-outline-primary btn-sm">View Hotel</a>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+<hr/>
+<div class="mt-4">
+    <h5>Advanced Session & Cookie Management</h5>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary" href="{% url 'session_manager' %}">
+            <i class="fas fa-database me-1"></i>Session Manager
+        </a>
+        <a class="btn btn-info" href="{% url 'cookie_manager' %}">
+            <i class="fas fa-cookie-bite me-1"></i>Cookie Manager
+        </a>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'hotel/base.html' %}
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <h2>Book Room {{ room.room_number }}</h2>
+        <p class="lead">{{ room.hotel.name }} - {{ room.hotel.get_city_display }}</p>
+        
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h5>Room Details</h5>
+                <p><strong>Type:</strong> {{ room.get_room_type_display }}</p>
+                <p><strong>Price:</strong> ₹{{ room.price_per_night }} per night</p>
+                <p><strong>Capacity:</strong> {{ room.capacity }} guests</p>
+            </div>
+        </div>
+        
+        <form method="post">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Check-in Date</label>
+                    {{ form.check_in_date }}
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Check-out Date</label>
+                    {{ form.check_out_date }}
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Guests</label>
+                    {{ form.guests }}
+                    {% if form.guests.errors %}
+                        <div class="text-danger">
+                            {% for error in form.guests.errors %}
+                                <small>{{ error }}</small>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    <small class="form-text text-muted">
+                        Maximum guests allowed: <strong>{{ max_guests }}</strong>
+                        <br>Room capacity: {{ room.capacity }} guests
+                        {% if max_guests > room.capacity %}
+                            <br><span class="text-warning"><i class="fas fa-info-circle"></i> Extra guests (beyond capacity) will incur an additional charge of ₹500 per guest per day.</span>
+                        {% endif %}
+                    </small>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Confirm Booking</button>
+            <a href="{% url 'hotel_detail' room.hotel.id %}" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

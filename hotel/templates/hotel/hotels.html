@@ -1,0 +1,111 @@
+{% extends 'hotel/base.html' %}
+{% load static %}
+{% block content %}
+<style>
+    .hotel-card {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .hotel-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+    .hotel-card .card-img-top {
+        height: 200px;
+        object-fit: cover;
+        width: 100%;
+    }
+    .hotel-card .card-body {
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+    }
+    .hotel-card .card-text {
+        flex-grow: 1;
+        min-height: 60px;
+    }
+    .hotel-card .btn {
+        margin-top: auto;
+    }
+    .hotel-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    .hotel-info-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+</style>
+
+<h1 class="mb-4">Our Hotels</h1>
+<div class="mb-4">
+    <form method="GET" class="row">
+        <div class="col-md-4">
+            <label class="form-label">Filter by City:</label>
+            <select name="city" class="form-select" onchange="this.form.submit()">
+                <option value="">All Cities</option>
+                {% for city_code, city_name in cities %}
+                    <option value="{{ city_code }}" {% if selected_city == city_code %}selected{% endif %}>{{ city_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </form>
+</div>
+
+{% if hotels %}
+<div class="row g-4">
+    {% for hotel in hotels %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card hotel-card h-100">
+                {% if hotel.image %}
+                <img src="{{ hotel.image.url }}" class="card-img-top" alt="{{ hotel.name }} photo">
+                {% elif hotel.city == 'ahmedabad' %}
+                <img src="{% static 'images/ahmedabad-main.webp' %}" class="card-img-top" alt="{{ hotel.name }} photo">
+                {% elif hotel.city == 'delhi' %}
+                <img src="{% static 'images/delhi-main.jpg' %}" class="card-img-top" alt="{{ hotel.name }} photo">
+                {% elif hotel.city == 'bangalore' %}
+                <img src="{% static 'images/bangalore-main.jpg' %}" class="card-img-top" alt="{{ hotel.name }} photo">
+                {% elif hotel.city == 'chennai' %}
+                <img src="{% static 'images/chennai-main.jpg' %}" class="card-img-top" alt="{{ hotel.name }} photo">
+                {% elif hotel.city == 'kolkata' %}
+                <img src="{% static 'images/kolkata-main.jpg' %}" class="card-img-top" alt="{{ hotel.name }} photo">
+                {% elif hotel.city == 'mumbai' %}
+                <img src="{% static 'images/mumbai-main.jpg' %}" class="card-img-top" alt="{{ hotel.name }} photo">
+                {% else %}
+                <img src="https://images.unsplash.com/photo-1501117716987-c8e1ecb2100d?auto=format&fit=crop&w=800&q=80" class="card-img-top" alt="{{ hotel.name }} photo">
+                {% endif %}
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title mb-2">{{ hotel.name }}</h5>
+                    <h6 class="card-subtitle mb-3 text-muted">
+                        <i class="fas fa-map-marker-alt"></i> {{ hotel.get_city_display }}
+                    </h6>
+                    <p class="card-text text-muted mb-3">{{ hotel.description|truncatewords:15 }}</p>
+                    <div class="hotel-info">
+                        <div class="hotel-info-item">
+                            <i class="fas fa-bed text-primary"></i>
+                            <span><strong>{{ hotel.total_rooms }}</strong> Rooms</span>
+                        </div>
+                        <div class="hotel-info-item">
+                            <i class="fas fa-phone text-success"></i>
+                            <small>{{ hotel.phone }}</small>
+                        </div>
+                    </div>
+                    <a href="{% url 'hotel_detail' hotel.id %}" class="btn btn-primary mt-auto">
+                        <i class="fas fa-calendar-check"></i> Book Hotel
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info text-center">
+    <i class="fas fa-info-circle"></i> No hotels found for the selected city.
+</div>
+{% endif %}
+{% endblock %}

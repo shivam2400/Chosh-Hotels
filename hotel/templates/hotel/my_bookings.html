@@ -1,0 +1,28 @@
+{% extends 'hotel/base.html' %}
+{% block content %}
+<h2>My Bookings</h2>
+{% if bookings %}
+    <div class="row">
+        {% for booking in bookings %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>{{ booking.room.hotel.name }}</h5>
+                        <p><strong>Location:</strong> {{ booking.room.hotel.get_city_display }}</p>
+                        <p><strong>Room:</strong> {{ booking.room.room_number }}</p>
+                        <p><strong>Dates:</strong> {{ booking.check_in_date }} to {{ booking.check_out_date }}</p>
+                        <p><strong>Guests:</strong> {{ booking.guests }}</p>
+                        <p><strong>Total:</strong> ₹{{ booking.total_amount }}</p>
+                        <p><strong>Booking Date:</strong> {{ booking.booking_date|date:"M d, Y" }}</p>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <h4>No bookings found</h4>
+        <a href="{% url 'hotel_list' %}" class="btn btn-primary">Browse Hotels</a>
+    </div>
+{% endif %}
+{% endblock %}

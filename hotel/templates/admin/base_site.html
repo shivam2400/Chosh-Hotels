@@ -1,0 +1,86 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+<h1 id="site-name"><a href="{% url 'admin:index' %}">{{ site_header|default:_('Django administration') }}</a></h1>
+{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    .admin-header-buttons {
+        display: inline-flex;
+        gap: 10px;
+        align-items: center;
+        margin-right: 20px;
+        vertical-align: middle;
+    }
+    .admin-header-buttons a {
+        padding: 8px 16px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 13px;
+        transition: all 0.2s;
+        border: none;
+        cursor: pointer;
+        display: inline-block;
+        white-space: nowrap;
+    }
+    .admin-header-buttons a:hover {
+        opacity: 0.9;
+        text-decoration: none;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .session-btn {
+        background-color: #28a745;
+        color: white !important;
+    }
+    .cookie-btn {
+        background-color: #007bff;
+        color: white !important;
+    }
+    #header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    #user-tools {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block userlinks %}
+<div class="admin-header-buttons">
+    <a href="{% url 'admin_session_manager' %}" class="session-btn">Session Management</a>
+    <a href="{% url 'admin_cookie_manager' %}" class="cookie-btn">Cookie Management</a>
+</div>
+{{ block.super }}
+{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<script>
+(function() {
+    // Ensure buttons are added even if template block doesn't work
+    document.addEventListener('DOMContentLoaded', function() {
+        var userTools = document.getElementById('user-tools');
+        if (userTools && !userTools.querySelector('.admin-header-buttons')) {
+            var buttonsDiv = document.createElement('div');
+            buttonsDiv.className = 'admin-header-buttons';
+            var sessionUrl = '{% url "admin_session_manager" %}';
+            var cookieUrl = '{% url "admin_cookie_manager" %}';
+            buttonsDiv.innerHTML = '<a href="' + sessionUrl + '" class="session-btn">Session Management</a>' +
+                                  '<a href="' + cookieUrl + '" class="cookie-btn">Cookie Management</a>';
+            userTools.insertBefore(buttonsDiv, userTools.firstChild);
+        }
+    });
+})();
+</script>
+{% endblock %}

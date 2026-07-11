@@ -1,0 +1,296 @@
+{% extends 'hotel/base.html' %}
+{% block content %}
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="d-flex align-items-center mb-4">
+    <div class="me-3">
+      <i class="fas fa-cookie-bite fa-lg text-primary"></i>
+    </div>
+    <div>
+      <h1 class="h2 mb-0 text-primary fw-bold">Cookie Manager</h1>
+      <p class="text-muted mb-0">Manage your cookies and browser storage</p>
+    </div>
+  </div>
+
+  {% if message %}
+  <div class="alert alert-info alert-dismissible fade show" role="alert">
+    {{ message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endif %}
+
+  <div class="row">
+    <!-- Cookie Information Card -->
+    <div class="col-lg-4 mb-4">
+      <div class="card h-100">
+        <div class="card-header bg-light">
+          <div class="d-flex align-items-center">
+            <i class="fas fa-info-circle text-primary me-2"></i>
+            <h5 class="mb-0">Cookie Information</h5>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <strong>Total Cookies:</strong> 
+            <span class="badge bg-primary">{{ cookies|length }} items</span>
+          </div>
+          <div class="mb-3">
+            <strong>User:</strong> 
+            {% if user.is_authenticated %}
+              <span class="badge bg-success">{{ user.username }}</span>
+            {% else %}
+              <span class="badge bg-secondary">Anonymous</span>
+            {% endif %}
+          </div>
+          <div class="mb-3">
+            <strong>Browser:</strong>
+            <code class="d-block mt-1 small text-break">{{ user_agent|truncatechars:50 }}</code>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="location.reload()">
+            <i class="fas fa-sync-alt me-1"></i>Refresh Info
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions Card -->
+    <div class="col-lg-4 mb-4">
+      <div class="card h-100">
+        <div class="card-header bg-light">
+          <div class="d-flex align-items-center">
+            <i class="fas fa-bolt text-warning me-2"></i>
+            <h5 class="mb-0">Quick Actions</h5>
+          </div>
+        </div>
+        <div class="card-body">
+          <form method="post" class="mb-3">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="set_cookie">
+            <div class="mb-2">
+              <label class="form-label">Name</label>
+              <input type="text" class="form-control" name="name" placeholder="cookie_name" required>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Value</label>
+              <input type="text" class="form-control" name="value" placeholder="cookie_value" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Max Age (seconds)</label>
+              <input type="number" class="form-control" name="max_age" value="86400" min="1">
+            </div>
+            <button type="submit" class="btn btn-primary w-100">
+              <i class="fas fa-plus me-1"></i>Set Cookie
+            </button>
+          </form>
+          
+          <div class="d-grid gap-2">
+            <button class="btn btn-outline-info btn-sm" onclick="getCookie()">
+              <i class="fas fa-search me-1"></i>Get Cookie
+            </button>
+            <form method="post" class="d-inline">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="set_defaults">
+              <button type="submit" class="btn btn-outline-success btn-sm w-100">
+                <i class="fas fa-cog me-1"></i>Set Default Cookies
+              </button>
+            </form>
+            <form method="post" class="d-inline">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="clear_all">
+              <button type="submit" class="btn btn-outline-danger btn-sm w-100" 
+                      onclick="return confirm('Clear all cookies?')">
+                <i class="fas fa-trash me-1"></i>Clear All Cookies
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Current Cookies Card -->
+    <div class="col-lg-4 mb-4">
+      <div class="card h-100">
+        <div class="card-header bg-light">
+          <div class="d-flex align-items-center">
+            <i class="fas fa-cookie-bite text-info me-2"></i>
+            <h5 class="mb-0">Current Cookies</h5>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <div class="d-flex gap-2">
+              <button class="btn btn-outline-primary btn-sm" onclick="showDetails()">
+                <i class="fas fa-eye me-1"></i>Show Details
+              </button>
+              <button class="btn btn-outline-secondary btn-sm" onclick="exportCookies()">
+                <i class="fas fa-download me-1"></i>Export
+              </button>
+            </div>
+          </div>
+          
+          <div class="table-responsive" style="max-height: 300px;">
+            <table class="table table-sm">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Value</th>
+                  <th>Type</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for name, value in cookies.items %}
+                <tr>
+                  <td class="fw-semibold">{{ name }}</td>
+                  <td><code class="small">{{ value|truncatechars:20 }}</code></td>
+                  <td><span class="badge bg-info">CUSTOM</span></td>
+                  <td>
+                    <form method="post" class="d-inline">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="delete_cookie">
+                      <input type="hidden" name="cookie_name" value="{{ name }}">
+                      <button type="submit" class="btn btn-outline-danger btn-sm" 
+                              onclick="return confirm('Delete {{ name }}?')">
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-muted">No cookies set</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cookie Testing Card -->
+  <div class="row mt-4">
+    <div class="col-lg-6 mb-4">
+      <div class="card">
+        <div class="card-header bg-light">
+          <div class="d-flex align-items-center">
+            <i class="fas fa-cookie-bite text-warning me-2"></i>
+            <h5 class="mb-0">Cookie Testing</h5>
+          </div>
+        </div>
+        <div class="card-body">
+          <h6>Test Cookie Functions:</h6>
+          <div class="d-grid gap-2 mb-3">
+            <button class="btn btn-outline-primary btn-sm" onclick="testOperations()">
+              <i class="fas fa-play me-1"></i>Test Operations
+            </button>
+            <button class="btn btn-outline-warning btn-sm" onclick="testExpiry()">
+              <i class="fas fa-clock me-1"></i>Test Expiry
+            </button>
+            <button class="btn btn-outline-info btn-sm" onclick="testSize()">
+              <i class="fas fa-file me-1"></i>Test Size
+            </button>
+          </div>
+          
+          <h6>Cookie Statistics:</h6>
+          <div class="small text-muted">
+            <div>Total Size: <span id="totalSize">0 bytes</span></div>
+            <div>Average Size: <span id="avgSize">0 bytes</span></div>
+            <div>Largest Cookie: <span id="largestCookie">(0 bytes)</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="mt-4">
+    <a href="{% url 'session_manager' %}" class="btn btn-success">
+      <i class="fas fa-arrow-right me-1"></i>Go to Session Manager
+    </a>
+  </div>
+</div>
+
+<script>
+function getCookie() {
+  const name = prompt('Enter cookie name:');
+  if (name) {
+    const value = document.cookie
+      .split(';')
+      .map(s => s.trim())
+      .find(s => s.startsWith(name + '='));
+    alert(value ? `Cookie ${name}: ${value.split('=')[1]}` : `Cookie ${name} not found`);
+  }
+}
+
+function showDetails() {
+  const cookies = document.cookie.split(';').map(s => s.trim());
+  let details = 'Cookie Details:\n\n';
+  cookies.forEach(cookie => {
+    if (cookie) {
+      const [name, value] = cookie.split('=');
+      details += `${name}: ${value}\n`;
+    }
+  });
+  alert(details);
+}
+
+function exportCookies() {
+  const cookies = document.cookie;
+  const blob = new Blob([cookies], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'cookies.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function testOperations() {
+  // Test setting a cookie
+  document.cookie = 'test_cookie=test_value; max-age=60';
+  alert('Test cookie set! Check the cookie list.');
+}
+
+function testExpiry() {
+  // Test cookie expiry
+  document.cookie = 'expiry_test=value; max-age=5';
+  alert('Cookie will expire in 5 seconds!');
+  setTimeout(() => {
+    alert('Cookie should be expired now.');
+  }, 6000);
+}
+
+function testSize() {
+  // Test large cookie
+  const largeValue = 'x'.repeat(1000);
+  document.cookie = `large_cookie=${largeValue}; max-age=60`;
+  alert('Large cookie set! Check size statistics.');
+  updateStatistics();
+}
+
+function updateStatistics() {
+  const cookies = document.cookie.split(';').map(s => s.trim());
+  let totalSize = 0;
+  let maxSize = 0;
+  let largestName = '';
+  
+  cookies.forEach(cookie => {
+    if (cookie) {
+      const size = cookie.length;
+      totalSize += size;
+      if (size > maxSize) {
+        maxSize = size;
+        largestName = cookie.split('=')[0];
+      }
+    }
+  });
+  
+  document.getElementById('totalSize').textContent = `${totalSize} bytes`;
+  document.getElementById('avgSize').textContent = `${Math.round(totalSize / cookies.length)} bytes`;
+  document.getElementById('largestCookie').textContent = `${largestName} (${maxSize} bytes)`;
+}
+
+// Update statistics on page load
+document.addEventListener('DOMContentLoaded', updateStatistics);
+</script>
+{% endblock %}

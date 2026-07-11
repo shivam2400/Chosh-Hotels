@@ -1,0 +1,202 @@
+{% extends 'hotel/base.html' %}
+{% block content %}
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="d-flex align-items-center mb-4">
+    <div class="me-3">
+      <i class="fas fa-bars fa-lg text-primary"></i>
+    </div>
+    <div>
+      <h1 class="h2 mb-0 text-primary fw-bold">Session Manager</h1>
+      <p class="text-muted mb-0">Manage your session data and preferences</p>
+    </div>
+  </div>
+
+  {% if message %}
+  <div class="alert alert-info alert-dismissible fade show" role="alert">
+    {{ message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endif %}
+
+  <div class="row">
+    <!-- Session Information Card -->
+    <div class="col-lg-4 mb-4">
+      <div class="card h-100">
+        <div class="card-header bg-light">
+          <div class="d-flex align-items-center">
+            <i class="fas fa-info-circle text-primary me-2"></i>
+            <h5 class="mb-0">Session Information</h5>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <strong>Session Key:</strong>
+            <code class="d-block mt-1 small text-break">{{ session_key|truncatechars:30 }}</code>
+          </div>
+          <div class="mb-3">
+            <strong>User:</strong> 
+            {% if user %}
+              <span class="badge bg-success">{{ user.username }}</span>
+            {% else %}
+              <span class="badge bg-secondary">Anonymous</span>
+            {% endif %}
+          </div>
+          <div class="mb-3">
+            <strong>Data Count:</strong> 
+            <span class="badge bg-primary">{{ data_count }} items</span>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="location.reload()">
+            <i class="fas fa-sync-alt me-1"></i>Refresh Info
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions Card -->
+    <div class="col-lg-4 mb-4">
+      <div class="card h-100">
+        <div class="card-header bg-light">
+          <div class="d-flex align-items-center">
+            <i class="fas fa-bolt text-warning me-2"></i>
+            <h5 class="mb-0">Quick Actions</h5>
+          </div>
+        </div>
+        <div class="card-body">
+          <form method="post" class="mb-3">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="set_data">
+            <div class="mb-2">
+              <label class="form-label">Key</label>
+              <input type="text" class="form-control" name="key" placeholder="session_key" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Value</label>
+              <input type="text" class="form-control" name="value" placeholder="session_value" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">
+              <i class="fas fa-plus me-1"></i>Set Session Data
+            </button>
+          </form>
+          
+          <div class="d-grid gap-2">
+            <button class="btn btn-outline-info btn-sm" onclick="getSessionData()">
+              <i class="fas fa-search me-1"></i>Get Session Data
+            </button>
+            <button class="btn btn-outline-warning btn-sm" onclick="setPreferences()">
+              <i class="fas fa-cog me-1"></i>Set Preferences
+            </button>
+            <form method="post" class="d-inline">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="clear_all">
+              <button type="submit" class="btn btn-outline-danger btn-sm w-100" 
+                      onclick="return confirm('Clear all session data?')">
+                <i class="fas fa-trash me-1"></i>Clear All Sessions
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Current Session Data Card -->
+    <div class="col-lg-4 mb-4">
+      <div class="card h-100">
+        <div class="card-header bg-light">
+          <div class="d-flex align-items-center">
+            <i class="fas fa-file-alt text-info me-2"></i>
+            <h5 class="mb-0">Current Session Data</h5>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <ul class="nav nav-tabs nav-sm">
+              <li class="nav-item">
+                <a class="nav-link active" href="#track" data-bs-toggle="tab">Track Activity</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#log" data-bs-toggle="tab">Activity Log</a>
+              </li>
+            </ul>
+          </div>
+          
+          <div class="table-responsive" style="max-height: 300px;">
+            <table class="table table-sm">
+              <thead>
+                <tr>
+                  <th>Key</th>
+                  <th>Value</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for key, value in session_data.items %}
+                <tr>
+                  <td class="fw-semibold">{{ key|truncatechars:20 }}</td>
+                  <td><code class="small">{{ value|truncatechars:15 }}</code></td>
+                  <td>
+                    <form method="post" class="d-inline">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="delete_key">
+                      <input type="hidden" name="key" value="{{ key }}">
+                      <button type="submit" class="btn btn-outline-danger btn-sm" 
+                              onclick="return confirm('Delete {{ key }}?')">
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="text-muted">No session data</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="mt-4">
+    <a href="{% url 'cookie_manager' %}" class="btn btn-success me-2">
+      <i class="fas fa-cookie-bite me-1"></i>Go to Cookie Manager
+    </a>
+    <a href="{% url 'home' %}" class="btn btn-success">
+      <i class="fas fa-home me-1"></i>Back to Dashboard
+    </a>
+  </div>
+</div>
+
+<script>
+function getSessionData() {
+  const key = prompt('Enter session key:');
+  if (key) {
+    fetch(`/utils/session/get/`)
+      .then(response => response.text())
+      .then(data => alert(`Session data: ${data}`));
+  }
+}
+
+function setPreferences() {
+  const prefs = {
+    theme: 'dark',
+    language: 'en',
+    notifications: 'enabled'
+  };
+  
+  Object.keys(prefs).forEach(key => {
+    fetch('/utils/session/set/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+      },
+      body: `key=${key}&value=${prefs[key]}`
+    });
+  });
+  
+  alert('Preferences set! Refresh to see changes.');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'hotel/base.html' %}
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <h2>Extra Guest Charge Confirmation</h2>
+        <p class="lead">{{ room.hotel.name }} - {{ room.hotel.get_city_display }}</p>
+        
+        <div class="alert alert-warning">
+            <h5><i class="fas fa-exclamation-triangle"></i> Room Capacity Exceeded</h5>
+            <p>The room capacity is <strong>{{ room.capacity }} guests</strong>, but you have selected <strong>{{ booking.guests }} guests</strong>.</p>
+        </div>
+        
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h5>Booking Details</h5>
+                <p><strong>Room:</strong> {{ room.room_number }} ({{ room.get_room_type_display }})</p>
+                <p><strong>Check-in:</strong> {{ booking.check_in_date }}</p>
+                <p><strong>Check-out:</strong> {{ booking.check_out_date }}</p>
+                <p><strong>Guests:</strong> {{ booking.guests }}</p>
+                <p><strong>Room Capacity:</strong> {{ room.capacity }} guests</p>
+            </div>
+            <div class="col-md-6">
+                <h5>Pricing Breakdown</h5>
+                <table class="table">
+                    <tr>
+                        <td>Base Amount ({{ booking.check_out_date|date:"d M" }} - {{ booking.check_in_date|date:"d M" }}):</td>
+                        <td class="text-end">₹{{ base_amount|floatformat:2 }}</td>
+                    </tr>
+                    <tr>
+                        <td>Extra Guests ({{ extra_guests }} guest(s) × ₹500 × {{ days }} day{{ days|pluralize }}):</td>
+                        <td class="text-end">₹{{ extra_charge|floatformat:2 }}</td>
+                    </tr>
+                    <tr class="table-primary fw-bold">
+                        <td>Total Amount:</td>
+                        <td class="text-end">₹{{ total_amount|floatformat:2 }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <div class="alert alert-info">
+            <p><strong>Note:</strong> An additional charge of ₹500 per extra guest per day will be added to your booking.</p>
+            <p>Do you want to proceed with the booking including the extra guest charge?</p>
+        </div>
+        
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="confirm_extra_guests" value="1">
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fas fa-check"></i> Yes, Proceed with Extra Charge
+            </button>
+            <a href="{% url 'book_room' room.id %}" class="btn btn-outline-secondary btn-lg">
+                <i class="fas fa-arrow-left"></i> Go Back and Modify
+            </a>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
